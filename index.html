@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>💖 Gửi 10A1 💖</title>
+    <style>
+        :root {
+            --glow-color: rgba(255, 105, 180, 0.7); /* Màu hồng đậm cho ánh sáng */
+            --particle-color: #FF69B4; /* Màu hạt chính (Hot Pink) */
+            --heart-color: #FF1493; /* Màu tim (Deep Pink) */
+            --text-color: #FFFFFF;
+            --bg-start: #0a0211;
+            --bg-end: #1a0629;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--bg-start) 0%, var(--bg-end) 100%);
+            font-family: 'Segoe UI', 'San Francisco', Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Lớp nền gradient động mờ ảo */
+        #dynamic-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            animation: gradient-animation 15s ease infinite alternate;
+            background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255, 105, 180, 0.15), transparent 40%);
+            background-size: 200% 200%;
+        }
+
+        @keyframes gradient-animation {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        /* Canvas cho hiệu ứng hạt */
+        #particle-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+        }
+
+        /* Vùng chứa nội dung text */
+        #content-wrapper {
+            position: relative;
+            z-index: 3;
+            text-align: center;
+            color: var(--text-color);
+            padding: 20px;
+            opacity: 0; /* Ẩn ban đầu, chờ JS hiện lên */
+            transform: translateY(20px);
+            transition: opacity 1.5s ease 0.5s, transform 1.5s ease 0.5s;
+        }
+
+        #greeting {
+            font-size: clamp(1.2rem, 4vw, 1.5rem); /* Cỡ chữ thích ứng */
+            font-weight: 300;
+            margin-bottom: 10px;
+            color: #f0f0f0;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+            /* Hiệu ứng gõ chữ sẽ được áp dụng qua JS */
+            border-right: 2px solid rgba(255, 255, 255, 0.75); /* Con trỏ typing */
+            white-space: nowrap;
+            overflow: hidden;
+            width: 0; /* Bắt đầu với width = 0 */
+            margin: 0 auto;
+        }
+
+        #main-wish {
+            font-size: clamp(1.5rem, 6vw, 2.5rem);
+            font-weight: 600;
+            margin: 0;
+            color: #fff;
+            text-shadow: 0 0 15px var(--glow-color), 0 0 25px var(--glow-color);
+            /* Hiệu ứng gõ chữ sẽ được áp dụng qua JS */
+            border-right: 2px solid rgba(255, 255, 255, 0.75);
+            white-space: nowrap;
+            overflow: hidden;
+            width: 0;
+            margin: 15px auto 0;
+        }
+
+        /* Nút điều khiển nhạc */
+        #music-control {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            z-index: 10;
+            font-size: 24px;
+            cursor: pointer;
+            color: white;
+            opacity: 0.7;
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        #music-control:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        /* Lớp phủ nhấp để vào */
+        #start-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            transition: opacity 0.5s ease;
+        }
+        #start-overlay p {
+            font-size: 1.5rem;
+            color: white;
+            padding: 15px 30px;
+            border: 2px solid white;
+            border-radius: 50px;
+            text-shadow: 0 0 10px white;
+            animation: pulse-border 2s infinite;
+        }
+        @keyframes pulse-border {
+            0% { box-shadow: 0 0 15px rgba(255, 255, 255, 0.5); }
+            50% { box-shadow: 0 0 30px rgba(255, 255, 255, 1); }
+            100% { box-shadow: 0 0 15px rgba(255, 255, 255, 0.5); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="dynamic-background"></div>
+
+    <canvas id="particle-canvas"></canvas>
+
+    <div id="content-wrapper">
+        <h2 id="greeting"></h2>
+        <h1 id="main-wish"></h1>
+    </div>
+
+    <div id="music-control">🎧</div>
+
+    <audio id="background-music" loop>
+        <source src="https://assets.mixkit.co/music/preview/mixkit-lofi-chill-medium-version-608.mp3" type="audio/mpeg">
+        Trình duyệt của bạn không hỗ trợ phát âm thanh.
+    </audio>
+
+    <div id="start-overlay">
+        <p>Nhấn để mở thiệp 💖</p>
+    </div>
+
+    <script>
+        // --- Cấu hình ---
+        const GREETING_TEXT = "🌹 Gửi đến: Các bông hồng 10A1 🌹";
+        const MAIN_WISH_TEXT = "💖 Chúc các cậu 20/10 vui vẻ và hạnh phúc nhaa 💖";
+        const TYPING_SPEED_GREETING = 100; // ms
+        const TYPING_SPEED_WISH = 120; // ms
+        const START_DELAY = 1000; // 1s sau khi click mới bắt đầu
+        const MORPH_DELAY = 2500; // 2.5s bay tự do rồi mới tụ lại
+        const PARTICLE_COUNT = 2500; // Số lượng hạt (tăng cho dày dặn)
+        const HEART_SCALE = 0.035; // Kích thước tim
+        // *** ĐÃ SỬA LỖI: Định nghĩa màu glow ở đây ***
+        const GLOW_COLOR = 'rgba(255, 105, 180, 0.7)';
+
+        // --- Lấy các phần tử DOM ---
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        const contentWrapper = document.getElementById('content-wrapper');
+        const greetingEl = document.getElementById('greeting');
+        const mainWishEl = document.getElementById('main-wish');
+        const music = document.getElementById('background-music');
+        const musicControl = document.getElementById('music-control');
+        const startOverlay = document.getElementById('start-overlay');
+        const dynamicBg = document.getElementById('dynamic-background');
+
+        let width, height;
+        let particles = [];
+        let heartPoints = [];
+        let isMorphing = false;
+        let isHeartFormed = false;
+        let mouse = { x: 0, y: 0 };
+        let animationFrameId;
+
+        // --- Lớp Particle ---
+        class Particle {
+            constructor(x, y) {
+                this.x = x || Math.random() * width;
+                this.y = y || Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 3; // Tốc độ bay tự do ban đầu
+                this.vy = (Math.random() - 0.5) * 3;
+                this.originX = this.x;
+                this.originY = this.y;
+                this.targetX = 0;
+                this.targetY = 0;
+                this.size = Math.random() * 2 + 1;
+                this.color = `hsla(${330 + Math.random() * 30}, 100%, ${60 + Math.random() * 30}%, ${0.5 + Math.random() * 0.5})`;
+                this.ease = 0.02 + Math.random() * 0.05; // Tốc độ di chuyển về tim
+                this.pulseFactor = 0.5 + Math.random() * 0.5; // Yếu tố đập
+            }
+
+            // Vẽ hạt
+            draw(pulse) {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                // Áp dụng hiệu ứng đập (pulse) nếu tim đã hình thành
+                let size = this.size * (isHeartFormed ? (1 + pulse * this.pulseFactor * 0.3) : 1);
+                ctx.arc(this.x, this.y, size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Cập nhật vị trí
+            update() {
+                if (isMorphing) {
+                    // Di chuyển về vị trí tim (morphing)
+                    let dx = this.targetX - this.x;
+                    let dy = this.targetY - this.y;
+                    this.vx += dx * this.ease;
+                    this.vy += dy * this.ease;
+                } else {
+                    // Bay tự do
